@@ -2,7 +2,6 @@ import json
 from typing import Any
 
 import httpx
-
 from app.core.config import Settings, get_settings
 from app.core.logging import logger
 
@@ -127,13 +126,15 @@ class SarvamService:
 
         if any(w in lower for w in ["show", "list", "pending", "what are my tasks"]):
             status_filter = "PENDING" if "pending" in lower else None
-            return json.dumps({
-                "intent": "LIST_TASKS",
-                "tasks_to_create": [],
-                "task_update": None,
-                "status_filter": status_filter,
-                "assistant_message": "Here are your tasks.",
-            })
+            return json.dumps(
+                {
+                    "intent": "LIST_TASKS",
+                    "tasks_to_create": [],
+                    "task_update": None,
+                    "status_filter": status_filter,
+                    "assistant_message": "Here are your tasks.",
+                }
+            )
 
         if any(w in lower for w in ["completed", "finished", "done with", "mark"]):
             # Extract a simple query phrase
@@ -153,19 +154,24 @@ class SarvamService:
                     query = query[: -len(suffix)].strip()
             for article in ["the ", "a ", "an ", "my "]:
                 if query.lower().startswith(article):
-                    query = query[len(article):].strip()
-            return json.dumps({
-                "intent": "UPDATE_TASK",
-                "tasks_to_create": [],
-                "task_update": {
-                    "task_query": query,
-                    "new_status": "COMPLETED",
-                },
-                "status_filter": None,
-                "assistant_message": f"Updating task matching '{query}'.",
-            })
+                    query = query[len(article) :].strip()
+            return json.dumps(
+                {
+                    "intent": "UPDATE_TASK",
+                    "tasks_to_create": [],
+                    "task_update": {
+                        "task_query": query,
+                        "new_status": "COMPLETED",
+                    },
+                    "status_filter": None,
+                    "assistant_message": f"Updating task matching '{query}'.",
+                }
+            )
 
-        if any(w in lower for w in ["need to", "create", "add", "remind", "tomorrow", "finish", "prepare"]):
+        if any(
+            w in lower
+            for w in ["need to", "create", "add", "remind", "tomorrow", "finish", "prepare"]
+        ):
             tasks = []
             if "interview" in lower and "documentation" in lower:
                 tasks = [
@@ -191,18 +197,22 @@ class SarvamService:
                         "due_date": None,
                     }
                 ]
-            return json.dumps({
-                "intent": "CREATE_TASK",
-                "tasks_to_create": tasks,
+            return json.dumps(
+                {
+                    "intent": "CREATE_TASK",
+                    "tasks_to_create": tasks,
+                    "task_update": None,
+                    "status_filter": None,
+                    "assistant_message": f"Created {len(tasks)} task(s).",
+                }
+            )
+
+        return json.dumps(
+            {
+                "intent": "UNKNOWN",
+                "tasks_to_create": [],
                 "task_update": None,
                 "status_filter": None,
-                "assistant_message": f"Created {len(tasks)} task(s).",
-            })
-
-        return json.dumps({
-            "intent": "UNKNOWN",
-            "tasks_to_create": [],
-            "task_update": None,
-            "status_filter": None,
-            "assistant_message": "I can help you create, update, or list tasks. Could you rephrase that?",
-        })
+                "assistant_message": "I can help you create, update, or list tasks. Could you rephrase that?",
+            }
+        )

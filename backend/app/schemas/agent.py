@@ -1,15 +1,18 @@
 import enum
 from datetime import datetime
-from pydantic import BaseModel, Field
 
 from app.models.task import TaskPriority, TaskStatus
 from app.schemas.task import TaskResponse
+from pydantic import BaseModel, Field
 
 
 class AgentIntent(str, enum.Enum):
     CREATE_TASK = "CREATE_TASK"
     UPDATE_TASK = "UPDATE_TASK"
     LIST_TASKS = "LIST_TASKS"
+    PRIORITIZE_TASKS = "PRIORITIZE_TASKS"
+    BREAKDOWN_TASK = "BREAKDOWN_TASK"
+    EXECUTE_TASK = "EXECUTE_TASK"
     UNKNOWN = "UNKNOWN"
 
 
@@ -18,6 +21,8 @@ class ExtractedTaskItem(BaseModel):
     description: str | None = None
     priority: TaskPriority = TaskPriority.MEDIUM
     due_date: datetime | None = None
+    urgency_score: int = Field(default=5, ge=1, le=10)
+    importance_score: int = Field(default=5, ge=1, le=10)
 
 
 class TaskUpdateInstruction(BaseModel):
@@ -31,6 +36,7 @@ class AgentLLMOutput(BaseModel):
     intent: AgentIntent
     tasks_to_create: list[ExtractedTaskItem] = Field(default_factory=list)
     task_update: TaskUpdateInstruction | None = None
+    target_task_query: str | None = None
     status_filter: TaskStatus | None = None
     assistant_message: str = Field(..., min_length=1)
 

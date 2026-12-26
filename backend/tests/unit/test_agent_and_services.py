@@ -1,7 +1,5 @@
 import httpx
 import pytest
-from sqlalchemy.orm import Session
-
 from app.agents.task_agent import AgentValidationError, TaskAgent
 from app.core.config import Settings
 from app.models.task import TaskPriority, TaskSource, TaskStatus
@@ -13,13 +11,12 @@ from app.services.task_service import (
     TaskNotFoundError,
     TaskService,
 )
+from sqlalchemy.orm import Session
 
 
 def test_task_service_create_and_update(db_session: Session) -> None:
     service = TaskService(db_session)
-    task = service.create_task(
-        TaskCreate(title="Write unit tests", priority=TaskPriority.HIGH)
-    )
+    task = service.create_task(TaskCreate(title="Write unit tests", priority=TaskPriority.HIGH))
     assert task.id is not None
     assert task.status == TaskStatus.PENDING
 
